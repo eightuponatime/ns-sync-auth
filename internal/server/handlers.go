@@ -39,7 +39,6 @@ func (s *Server) handleProcess(w http.ResponseWriter, r *http.Request) {
 
 	s.metrics.IncrementTotal()
 
-	// ===== (µ1) =====
 	phase1Start := time.Now()
 
 	if !s.keyStore.ClientExists(req.ClientID) {
@@ -53,9 +52,7 @@ func (s *Server) handleProcess(w http.ResponseWriter, r *http.Request) {
 	phase1Duration := time.Since(phase1Start)
 	s.metrics.RecordPhase1(phase1Duration)
 
-	// ===== BUFFER =====
 	if err := s.buffer.TryAdd(); err != nil {
-		// (Pββ1)
 		s.metrics.IncrementBlocked()
 		s.metrics.RecordBufferSize(s.buffer.Size())
 
@@ -65,7 +62,6 @@ func (s *Server) handleProcess(w http.ResponseWriter, r *http.Request) {
 
 	s.metrics.RecordBufferSize(s.buffer.Size())
 
-	// ===== (µ2) =====
 	phase2Start := time.Now()
 
 	time.Sleep(s.getServiceTime(s.mu2))
@@ -75,7 +71,6 @@ func (s *Server) handleProcess(w http.ResponseWriter, r *http.Request) {
 	phase2Duration := time.Since(phase2Start)
 	s.metrics.RecordPhase2(phase2Duration)
 
-	// ===== (µ3) =====
 	phase3Start := time.Now()
 
 	time.Sleep(s.getServiceTime(s.mu3))

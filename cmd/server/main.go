@@ -19,9 +19,11 @@ func main() {
 
 	initTestData(keyStore)
 
-	mu1 := 2.0 
-	mu2 := 2.0 
-	mu3 := 2.0 
+	mu1 := 5.0
+	mu2 := 5.0
+	mu3 := 5.0
+	// capacity of the order between 2 and 3 phase
+	// how many requests can stand in the order
 	bufferSize := 5
 
 	srv := server.New(8080, keyStore, bufferSize, mu1, mu2, mu3)

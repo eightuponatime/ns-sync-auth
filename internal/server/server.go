@@ -18,9 +18,9 @@ type Server struct {
 	buffer   *buffer.Buffer
 	metrics  *metrics.Metrics
 
-	mu1 float64 
-	mu2 float64 
-	mu3 float64 
+	mu1 float64
+	mu2 float64
+	mu3 float64
 }
 
 func New(port int, ks storage.KeyStore, bufferSize int, mu1, mu2, mu3 float64) *Server {
@@ -61,5 +61,14 @@ func (s *Server) setupRoutes() {
 
 func (s *Server) getServiceTime(mu float64) time.Duration {
 	avgTime := 1.0 / mu
-	return time.Duration(rand.ExpFloat64() * avgTime * float64(time.Second))
+
+	expValue := rand.ExpFloat64()
+	serviceTime := expValue * avgTime * float64(time.Second)
+	maxTime := 5.0 * avgTime * float64(time.Second)
+
+	if serviceTime > maxTime {
+		serviceTime = maxTime
+	}
+
+	return time.Duration(serviceTime)
 }
